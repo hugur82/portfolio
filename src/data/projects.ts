@@ -21,7 +21,7 @@ export const projects: Project[] = [
       en: "Banking application for managing customers, accounts and transactions. Structured backend architecture and secured access.",
     },
     stack: ["Java", "Spring Boot", "Spring Security", "MySQL"],
-    href: "https://github.com/TON-PSEUDO/bank-management-system",
+    href: "https://bank.hakan82.online",
     label: { fr: "Voir le dépôt", en: "View repository" },
     visual: "bank",
     featured: true,
