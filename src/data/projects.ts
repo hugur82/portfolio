@@ -7,6 +7,7 @@ export type Project = {
   href: string;
   label: { fr: string; en: string };
   visual: "bank" | "shop" | "server";
+  image?: string;
   featured?: boolean;
 };
 
@@ -22,8 +23,9 @@ export const projects: Project[] = [
     },
     stack: ["Java", "Spring Boot", "Spring Security", "MySQL"],
     href: "https://bank.hakan82.online",
-    label: { fr: "Voir le dépôt", en: "View repository" },
+    label: { fr: "Voir l’application", en: "View application" },
     visual: "bank",
+    image: "/images/projects/bank.png",
     featured: true,
   },
   {
@@ -35,7 +37,7 @@ export const projects: Project[] = [
       en: "E-commerce platform designed for the Swiss market: product catalogue, customer accounts, cart, orders and stock management.",
     },
     stack: ["React", "TypeScript", "PostgreSQL", "Docker"],
-    href: "https://github.com/TON-PSEUDO/ecommerce",
+    href: "https://github.com/hugur82/ecommerce",
     label: { fr: "Voir le dépôt", en: "View repository" },
     visual: "shop",
   },

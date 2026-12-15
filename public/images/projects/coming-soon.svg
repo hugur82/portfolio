@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#E7E4DC"/>
+  <rect x="80" y="65" width="1040" height="545"
+        fill="#F3F1EC" stroke="#D5D0C6" stroke-width="2"/>
+
+  <g fill="none" stroke="#A77B5B" stroke-width="3">
+    <rect x="500" y="190" width="200" height="150" rx="8"/>
+    <path d="M540 245h120M540 275h80M540 305h100"/>
+    <circle cx="600" cy="155" r="13"/>
+    <path d="M600 142v-35"/>
+  </g>
+
+  <g fill="#252522" text-anchor="middle"
+     font-family="Arial, sans-serif">
+    <text x="600" y="420" font-size="35"
+          letter-spacing="9">PROJECT IN DEVELOPMENT</text>
+    <text x="600" y="465" font-size="19"
+          fill="#A77B5B" letter-spacing="5">COMING SOON</text>
+  </g>
+
+  <text x="600" y="565" text-anchor="middle"
+        font-family="Arial, sans-serif" font-size="13"
+        letter-spacing="5" fill="#8C887F">
+    HAKAN UGUR · SOFTWARE DEVELOPMENT
+  </text>
+</svg>

@@ -1,4 +1,17 @@
 import {
+  SiCloudflare,
+  SiDocker,
+  SiGit,
+  SiJavascript,
+  SiLinux,
+  SiReact,
+  SiSpring,
+  SiTypescript,
+} from "react-icons/si";
+
+import { FaJava } from "react-icons/fa";
+
+import {
   ArrowDown,
   ArrowUpRight,
   AtSign,
@@ -18,12 +31,16 @@ import {
   Server,
   ShieldCheck,
   Terminal,
-  Wrench,
   X,
-  Zap,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
+import { useRef, useState } from "react";
 import { projects } from "./data/projects";
 import { site } from "./data/site";
 
@@ -42,15 +59,15 @@ const copy = {
     role: "DÉVELOPPEUR LOGICIEL · BACKEND & FULLSTACK",
     heroTitle: (
       <>
-        Je conçois et développe
+        Le logiciel comme
         <br />
-        des applications web
+        rencontre entre
         <br />
-        robustes et <em>modernes.</em>
+        <em>précision et idée.</em>
       </>
     ),
     heroText:
-      "Développeur orienté backend, spécialisé en Java et Spring Boot, avec une solide expérience du terrain industriel. Je crée des solutions complètes, de la conception au déploiement.",
+      "Je conçois et développe des applications web avec une attention particulière portée à l’architecture backend, à l’expérience utilisateur et à la qualité du code.",
     projectsCta: "Découvrir mes projets",
     contactCta: "Me contacter",
     aboutEyebrow: "UN PROFIL HYBRIDE",
@@ -117,15 +134,13 @@ const copy = {
     role: "SOFTWARE DEVELOPER · BACKEND & FULLSTACK",
     heroTitle: (
       <>
-        I design and build
+        Software shaped by
         <br />
-        robust, <em>modern</em>
-        <br />
-        web applications.
+        <em>precision and ideas.</em>
       </>
     ),
     heroText:
-      "Backend-oriented developer focused on Java and Spring Boot, with a strong hands-on industrial background. I build complete solutions, from design to deployment.",
+      "I design and build web applications with a focus on backend architecture, thoughtful user experiences and well-crafted code.",
     projectsCta: "Explore my projects",
     contactCta: "Get in touch",
     aboutEyebrow: "A HYBRID BACKGROUND",
@@ -186,37 +201,237 @@ const copy = {
   },
 };
 
-const skills = [
-  { name: "Java", detail: "Backend · API", color: "orange", icon: "java" },
+const skillGroups = [
+  { title: "Backend", items: ["Java", "Spring Boot", "Spring Security"] },
+  { title: "Frontend", items: ["React", "TypeScript", "JavaScript"] },
+  { title: "Database", items: ["SQL"] },
   {
-    name: "Spring Boot",
-    detail: "Backend framework",
-    color: "green",
-    icon: "spring",
-  },
-  { name: "React", detail: "Modern interfaces", color: "cyan", icon: "react" },
-  { name: "TypeScript", detail: "Typed JavaScript", color: "blue", icon: "ts" },
-  { name: "PostgreSQL", detail: "Database", color: "blue", icon: "postgres" },
-  { name: "MySQL", detail: "Database", color: "orange", icon: "mysql" },
-  { name: "Docker", detail: "Containerization", color: "cyan", icon: "docker" },
-  {
-    name: "Linux",
-    detail: "Server administration",
-    color: "gold",
-    icon: "linux",
+    title: "Tools & Infrastructure",
+    items: ["Git", "Docker", "Linux", "Cloudflare"],
   },
 ];
 
+const skillDetails: Record<string, string> = {
+  Java: "Backend development",
+  "Spring Boot": "Application framework",
+  "Spring Security": "Authentication & access control",
+  React: "User interfaces",
+  TypeScript: "Typed JavaScript",
+  JavaScript: "Web development",
+  SQL: "Data modelling & queries",
+  Git: "Version control",
+  Docker: "Containerization",
+  Linux: "Server administration",
+  Cloudflare: "DNS, tunnels & HTTPS",
+};
+
+function ScrollProjectCard({
+  project,
+  lang,
+  label,
+}: {
+  project: (typeof projects)[number];
+  lang: Lang;
+  label: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.22, 0.5, 0.78, 1],
+    [0, 0.82, 1, 0.82, 0],
+  );
+  const y = useTransform(scrollYProgress, [0, 0.5, 1], [44, 0, -34]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.965, 1, 0.975]);
+  return (
+    <motion.article
+      ref={ref}
+      className={`project-card ${project.featured ? "featured" : ""}`}
+      style={{ opacity, y, scale }}
+      transition={{ duration: 0.2 }}
+    >
+      <a
+        className="project-card-link"
+        href={project.href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${label}: ${project.title}`}
+      >
+        <div className="project-image">
+          <img
+            src={project.image || "/images/projects/coming-soon.svg"}
+            alt={`Aperçu de ${project.title}`}
+            className="project-preview-image"
+            loading="lazy"
+          />
+          <span className="project-number">{project.number}</span>
+          <span className="project-open">
+            <ArrowUpRight size={17} />
+          </span>
+        </div>
+        <div className="project-info">
+          <span className="project-category">{project.category}</span>
+          <h3>{project.title}</h3>
+          <p>{project.description[lang]}</p>
+          <div className="tag-list">
+            {project.stack.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+          <span className="project-visit">
+            {project.label[lang]} <ArrowUpRight size={14} />
+          </span>
+        </div>
+      </a>
+    </motion.article>
+  );
+}
+
+function JourneyEntry({
+  item,
+  reduced,
+}: {
+  item: { title: string; date: string; text: string };
+  reduced: boolean | null;
+}) {
+  const entryRef = useRef<HTMLDivElement>(null);
+
+  // Each entry follows its own position in the viewport. It fades in from
+  // the bottom, stays fully visible around the centre, then fades out above.
+  const { scrollYProgress } = useScroll({
+    target: entryRef,
+    offset: ["start end", "end start"],
+  });
+
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.18, 0.82, 1],
+    [0, 1, 1, 0],
+  );
+  const scale = useTransform(
+    scrollYProgress,
+    [0, 0.18, 0.82, 1],
+    [0.97, 1, 1, 0.985],
+  );
+
+  return (
+    <motion.div
+      ref={entryRef}
+      className="journey-entry is-active"
+      style={{
+        opacity: reduced ? 1 : opacity,
+        scale: reduced ? 1 : scale,
+      }}
+    >
+      <div className="journey-node-wrap">
+        <span className="journey-node-halo" />
+        <span className="journey-node">
+          <i />
+        </span>
+      </div>
+      <div className="journey-copy">
+        <span className="journey-date">{item.date}</span>
+        <h3>{item.title}</h3>
+        <p>{item.text}</p>
+      </div>
+    </motion.div>
+  );
+}
+
+function JourneyTimeline({
+  items,
+  reduced,
+  eyebrow,
+  heading,
+  sub,
+}: {
+  items: { title: string; date: string; text: string }[];
+  reduced: boolean | null;
+  eyebrow: string;
+  heading: string;
+  sub: string;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start end", "end start"],
+  });
+  const lineScale = useTransform(scrollYProgress, [0.2, 0.8], [0, 1]);
+
+  return (
+    <section className="journey section-pad" id="journey">
+      <div className="section-heading">
+        <span className="section-index">05</span>
+        <span className="eyebrow">{eyebrow}</span>
+      </div>
+      <div className="section-title-row">
+        <h2>{heading}</h2>
+        <p>{sub}</p>
+      </div>
+      <div className="journey-scroll-stage" ref={stageRef}>
+        <div className="timeline-sticky">
+          <div className="journey-track">
+            <motion.span
+              className="journey-track-fill"
+              style={{ scaleY: lineScale }}
+            />
+          </div>
+          <div className="journey-entries">
+            {items.map((item) => (
+              <JourneyEntry key={item.title} item={item} reduced={reduced} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function SkillMark({ type }: { type: string }) {
-  const common = { size: 25, strokeWidth: 1.8 };
-  if (type === "java") return <span className="brand-mark java">♨</span>;
-  if (type === "spring") return <span className="brand-mark spring">◉</span>;
-  if (type === "react") return <span className="brand-mark react">⚛</span>;
-  if (type === "ts") return <span className="brand-mark ts">TS</span>;
-  if (type === "postgres") return <Database {...common} />;
-  if (type === "mysql") return <span className="brand-mark mysql">◉</span>;
-  if (type === "docker") return <span className="brand-mark docker">▦</span>;
-  return <Terminal {...common} />;
+  const iconProps = {
+    size: 25,
+    color: "#A77B5B",
+  };
+
+  switch (type.toLowerCase()) {
+    case "java":
+      return <FaJava {...iconProps} />;
+
+    case "spring":
+      return <SiSpring {...iconProps} />;
+
+    case "react":
+      return <SiReact {...iconProps} />;
+
+    case "ts":
+    case "typescript":
+      return <SiTypescript {...iconProps} />;
+
+    case "js":
+    case "javascript":
+      return <SiJavascript {...iconProps} />;
+
+    case "git":
+      return <SiGit {...iconProps} />;
+
+    case "docker":
+      return <SiDocker {...iconProps} />;
+
+    case "linux":
+      return <SiLinux {...iconProps} />;
+
+    case "cloudflare":
+      return <SiCloudflare {...iconProps} />;
+
+    case "sql":
+      return <Database {...iconProps} />;
+
+    default:
+      return <Terminal {...iconProps} />;
+  }
 }
 
 function ProjectVisual({ visual }: { visual: string }) {
@@ -268,7 +483,7 @@ function ProjectVisual({ visual }: { visual: string }) {
         <div className="shop-window">
           <div className="shop-head">
             <b>
-              HU<span>.</span>
+              <span className="signature-name">Hakan Ugur</span>
             </b>
             <div>SHOP&nbsp;&nbsp; COLLECTION&nbsp;&nbsp; ABOUT</div>
             <span>⌕　♡　▢</span>
@@ -333,7 +548,7 @@ function App() {
     <div className="site-shell">
       <aside className="side-rail">
         <a href="#home" className="rail-logo">
-          HU<span>.</span>
+          <span className="signature-name">Hakan Ugur</span>
         </a>
         <div className="rail-caption">
           PORTFOLIO
@@ -359,7 +574,7 @@ function App() {
       <main>
         <header className="topbar">
           <a href="#home" className="top-logo">
-            HU<span>.</span>
+            <span className="signature-name">Hakan Ugur</span>
           </a>
           <nav className="top-nav">
             {t.nav.map((label, i) => (
@@ -408,6 +623,19 @@ function App() {
 
         <section className="hero section-pad" id="home">
           <div className="hero-copy">
+            <motion.div
+              className="hero-signature-wrap"
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0, clipPath: "inset(0 100% 0 0)" }
+              }
+              whileInView={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 1.65, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="hero-signature">Hakan Ugur</span>
+            </motion.div>
             <motion.div className="eyebrow" {...reveal}>
               <span className="eyebrow-line" />
               {t.role}
@@ -435,74 +663,37 @@ function App() {
               </a>
             </motion.div>
             <div className="hero-tech">
-              {["Java", "React", "PostgreSQL", "MySQL", "Docker", "Linux"].map(
-                (name, i) => (
-                  <div className="hero-tech-item" key={name}>
-                    <span className={`tech-symbol tech-${i}`}>
-                      {["♨", "⚛", "▤", "◉", "▦", "⌘"][i]}
-                    </span>
-                    <b>{name}</b>
-                  </div>
-                ),
-              )}
+              {["Java", "React", "SQL", "Docker", "Linux"].map((name, i) => (
+                <div className="hero-tech-item" key={name}>
+                  <span className={`tech-symbol tech-${i}`}>
+                    {["♨", "⚛", "▤", "▦", "⌘"][i]}
+                  </span>
+                  <b>{name}</b>
+                </div>
+              ))}
             </div>
           </div>
-          <div
+          <motion.div
             className="hero-art"
-            aria-label="Illustration d'un espace de travail de développeur"
+            aria-label="Sculpture 3D abstraite représentant l'ingénierie logicielle"
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.985 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.1, ease: "easeOut" }}
           >
-            <div className="hero-orbit orbit-one" />
-            <div className="hero-orbit orbit-two" />
-            <div className="desk-glow" />
-            <div className="monitor">
-              <div className="monitor-bar">
-                <span />
-                <span />
-                <span />
-                <small>portfolio.tsx</small>
-              </div>
-              <div className="code-lines">
-                <p>
-                  <i>01</i> <b>const</b> developer = {"{"}
-                </p>
-                <p>
-                  <i>02</i> &nbsp;name: <strong>'Hakan'</strong>,
-                </p>
-                <p>
-                  <i>03</i> &nbsp;focus: <strong>'Java & Spring'</strong>,
-                </p>
-                <p>
-                  <i>04</i> &nbsp;frontend: <strong>'React'</strong>,
-                </p>
-                <p>
-                  <i>05</i> &nbsp;mindset: <strong>'Build & learn'</strong>
-                </p>
-                <p>
-                  <i>06</i> {"}"}
-                </p>
-                <p className="code-cursor">▍</p>
-              </div>
+            <div className="hero-art-grid" />
+            <img
+              className="hero-sculpture"
+              src="/engineering-sculpture.png"
+              alt="Sculpture abstraite en métal brossé, verre et accents bronze"
+            />
+            <div className="hero-art-coordinate coordinate-top">
+              DIGITAL CRAFT / 2026
             </div>
-            <div className="monitor-stand" />
-            <div className="desk-keyboard">
-              <span />
+            <div className="hero-art-coordinate coordinate-bottom">
+              SOFTWARE / SYSTEMS / DESIGN
             </div>
-            <div className="desk-cup">&lt;/&gt;</div>
-            <div className="desk-plant">
-              <i />
-              <i />
-              <i />
-              <b />
-            </div>
-            <div className="desk-headphones">
-              <span />
-            </div>
-            <div className="desk-surface" />
-            <div className="art-caption">
-              <span>01 / 06</span>
-              <span>BUILDING THE NEXT</span>
-            </div>
-          </div>
+            <div className="hero-art-index">01</div>
+          </motion.div>
           <a href="#about" className="scroll-cue">
             <span>SCROLL TO EXPLORE</span>
             <ArrowDown size={15} />
@@ -516,20 +707,13 @@ function App() {
           </div>
           <div className="about-grid">
             <div className="about-portrait">
-              <div className="portrait-art">
-                <div className="portrait-screen">
-                  <Code2 size={30} />
-                  <span>
-                    TECHNICAL
-                    <br />
-                    MINDSET
-                  </span>
-                </div>
-                <div className="portrait-person">
-                  <div className="person-head" />
-                  <div className="person-body" />
-                </div>
-                <div className="portrait-glow" />
+              <div className="portrait-art portrait-photo-frame">
+                <img
+                  className="profile-photo"
+                  src="/hakan-ugur-portrait-bw.jpg"
+                  alt="Portrait noir et blanc de Hakan Ugur"
+                  loading="lazy"
+                />
               </div>
               <span className="portrait-note">
                 ELECTRICITY / INDUSTRY / SOFTWARE
@@ -567,20 +751,47 @@ function App() {
             <h2>{t.skillsTitle}</h2>
             <p>{t.skillsSub}</p>
           </div>
-          <div className="skills-grid">
-            {skills.map((skill, i) => (
-              <motion.div
-                className="skill-card"
-                key={skill.name}
-                {...reveal}
-                transition={{ duration: 0.45, delay: i * 0.045 }}
-              >
-                <div className={`skill-icon ${skill.color}`}>
-                  <SkillMark type={skill.icon} />
+          <div className="skill-groups">
+            {skillGroups.map((group, groupIndex) => (
+              <div className="skill-group" key={group.title}>
+                <h3>{group.title}</h3>
+                <div className="skills-grid">
+                  {group.items.map((name, i) => (
+                    <motion.div
+                      className="skill-card"
+                      key={name}
+                      {...reveal}
+                      transition={{
+                        duration: 0.45,
+                        delay: (groupIndex * 3 + i) * 0.035,
+                      }}
+                    >
+                      <div className="skill-icon">
+                        <SkillMark
+                          type={
+                            name === "Java"
+                              ? "java"
+                              : name === "Spring Boot" ||
+                                  name === "Spring Security"
+                                ? "spring"
+                                : name === "React"
+                                  ? "react"
+                                  : name === "TypeScript"
+                                    ? "ts"
+                                    : name === "JavaScript"
+                                      ? "javascript"
+                                      : name === "SQL"
+                                        ? "sql"
+                                        : name.toLowerCase()
+                          }
+                        />
+                      </div>
+                      <b>{name}</b>
+                      <span>{skillDetails[name]}</span>
+                    </motion.div>
+                  ))}
                 </div>
-                <b>{skill.name}</b>
-                <span>{skill.detail}</span>
-              </motion.div>
+              </div>
             ))}
           </div>
         </section>
@@ -596,49 +807,14 @@ function App() {
           </div>
           <div className="projects-grid">
             {projects.map((project, i) => (
-              <motion.article
-                className={`project-card ${project.featured ? "featured" : ""}`}
+              <ScrollProjectCard
                 key={project.number}
-                {...reveal}
-                transition={{ duration: 0.55, delay: i * 0.08 }}
-              >
-                <a
-                  className="project-card-link"
-                  href={project.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${t.view}: ${project.title}`}
-                >
-                  <div className="project-image">
-                    <ProjectVisual visual={project.visual} />
-                    <span className="project-number">{project.number}</span>
-                    <span className="project-open">
-                      <ArrowUpRight size={17} />
-                    </span>
-                  </div>
-                  <div className="project-info">
-                    <span className="project-category">{project.category}</span>
-                    <h3>{project.title}</h3>
-                    <p>{project.description[lang]}</p>
-                    <div className="tag-list">
-                      {project.stack.map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
-                    </div>
-                    <span className="project-visit">
-                      {t.view} <ArrowUpRight size={14} />
-                    </span>
-                  </div>
-                </a>
-              </motion.article>
+                project={project}
+                lang={lang}
+                label={t.view}
+              />
             ))}
           </div>
-          <p className="placeholder-note">
-            <span>NOTE</span>{" "}
-            {lang === "fr"
-              ? "Les liens GitHub sont provisoires : remplace-les dans src/data/projects.ts lorsque tes dépôts seront prêts."
-              : "GitHub links are placeholders: replace them in src/data/projects.ts when your repositories are ready."}
-          </p>
         </section>
 
         <section className="infrastructure section-pad" id="infrastructure">
@@ -687,34 +863,13 @@ function App() {
           </div>
         </section>
 
-        <section className="journey section-pad" id="journey">
-          <div className="section-heading">
-            <span className="section-index">05</span>
-            <span className="eyebrow">{t.journeyEyebrow}</span>
-          </div>
-          <div className="section-title-row">
-            <h2>{t.journeyTitle}</h2>
-            <p>{t.journeySub}</p>
-          </div>
-          <div className="timeline">
-            {t.journey.map((item, i) => (
-              <motion.div
-                className="timeline-item"
-                key={item.title}
-                {...reveal}
-              >
-                <div className="timeline-marker">
-                  {i === 0 ? <Code2 /> : i === 1 ? <Wrench /> : <Zap />}
-                </div>
-                <div className="timeline-content">
-                  <span>{item.date}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </section>
+        <JourneyTimeline
+          items={t.journey}
+          reduced={reduceMotion}
+          eyebrow={t.journeyEyebrow}
+          heading={t.journeyTitle}
+          sub={t.journeySub}
+        />
 
         <section className="contact section-pad" id="contact">
           <div className="section-heading">
@@ -799,13 +954,12 @@ function App() {
           <div className="footer-wave" />
           <div className="footer-inner">
             <a href="#home" className="footer-logo">
-              HU<span>.</span>
+              <span className="signature-name">Hakan Ugur</span>
             </a>
             <div>
               <b>Software Developer</b>
               <span>
-                Java · Spring Boot · React · TypeScript · MySQL · PostgreSQL ·
-                Docker
+                Java · Spring Boot · React · TypeScript · SQL · Docker
               </span>
             </div>
             <div className="footer-social">
@@ -822,7 +976,7 @@ function App() {
           </div>
           <div className="footer-bottom">
             <span>
-              © {new Date().getFullYear()} HU.{" "}
+              © {new Date().getFullYear()} Hakan Ugur.{" "}
               {lang === "fr" ? "Tous droits réservés." : "All rights reserved."}
             </span>
             <span>{t.footer}</span>
