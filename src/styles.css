@@ -1860,13 +1860,11 @@ body {
 }
 
 .hero.section-pad {
-  min-height: min(790px, calc(100svh - 82px));
-  padding: clamp(72px, 9vw, 138px) clamp(24px, 8vw, 140px) 94px;
+  min-height: auto;
+  padding: 35px clamp(24px, 8vw, 140px) 55px;
   grid-template-columns: minmax(0, 1.03fr) minmax(340px, 0.97fr);
   gap: clamp(32px, 5vw, 88px);
-  background: #f2f1ed;
-  position: relative;
-  border-bottom: 1px solid #d8d7d0;
+  align-items: start;
 }
 .hero-copy {
   max-width: 760px;
@@ -2095,7 +2093,8 @@ body {
   .hero.section-pad {
     grid-template-columns: 1fr;
     min-height: auto;
-    padding-bottom: 100px;
+    padding: 35px 24px 55px;
+    gap: 30px;
   }
   .hero-art {
     min-height: 420px;
