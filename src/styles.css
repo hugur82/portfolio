@@ -2698,21 +2698,7 @@ body {
   line-height: 1;
   color: #252522;
 }
-.hero-signature-wrap {
-  display: block;
-  width: fit-content;
-  margin: 0 0 16px -5px;
-  overflow: visible;
-}
-.hero-signature {
-  display: inline-block;
-  color: #252522;
-  font-size: clamp(76px, 9vw, 124px);
-  line-height: 1.12;
-  white-space: nowrap;
-  transform: rotate(-2deg);
-  transform-origin: left center;
-}
+
 .portrait-photo-frame {
   height: auto !important;
   width: min(100%, 330px);

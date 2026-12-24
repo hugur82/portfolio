@@ -623,19 +623,7 @@ function App() {
 
         <section className="hero section-pad" id="home">
           <div className="hero-copy">
-            <motion.div
-              className="hero-signature-wrap"
-              initial={
-                reduceMotion
-                  ? false
-                  : { opacity: 0, clipPath: "inset(0 100% 0 0)" }
-              }
-              whileInView={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }}
-              viewport={{ once: true, amount: 0.6 }}
-              transition={{ duration: 1.65, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span className="hero-signature">Hakan Ugur</span>
-            </motion.div>
+            
             <motion.div className="eyebrow" {...reveal}>
               <span className="eyebrow-line" />
               {t.role}
@@ -1012,7 +1000,7 @@ function App() {
             </div>
 
             <iframe
-              src={`${site.cv}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`}
+              src={`${site.cv}?v=2#toolbar=0&navpanes=0&scrollbar=1&view=FitH`}
               title="CV Hakan Ugur"
               className="cv-frame"
             />
